@@ -1,9 +1,0 @@
-{
-  "name": "Triagem de Urgência Hospitalar - Treino de decisão clínica",
-  "config_url": "https://arq-pad-sw-2026.onrender.com/triurghosp/config.html",
-  "json_params_url": "https://arq-pad-sw-2026.onrender.com/triurghosp/json-params",
-  "user_url": "https://arq-pad-sw-2026.onrender.com/triurghosp/deploy",
-  "analytics_url": "https://arq-pad-sw-2026.onrender.com/triurghosp/analytics",
-  "analytics_list_url": "https://arq-pad-sw-2026.onrender.com/triurghosp/list-analytics"
-}
-
