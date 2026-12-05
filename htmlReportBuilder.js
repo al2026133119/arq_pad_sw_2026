@@ -2,7 +2,7 @@
 // «ConcreteBuilder» 2: o MESMO processo de construção (Director), outra representação:
 // a página de relatório do AP, onde o professor confronta a prioridade escolhida com a esperada.
 const { AnalyticsBuilder } = require('./analyticsBuilder');
-const { escapeHtml: esc } = require('../util');
+const { escapeHtml: esc } = require('./util');
 
 const COR_CSS = { vermelho: '#c62828', laranja: '#ef6c00', amarelo: '#f9a825', verde: '#2e7d32', azul: '#1565c0' };
 

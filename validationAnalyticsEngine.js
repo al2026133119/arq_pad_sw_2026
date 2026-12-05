@@ -4,18 +4,16 @@
 // Porto interno requerido: p4 -> Repository (FetchStudentAttemptsMsg, FetchReferencePriorityMsg, ...).
 //
 // Esta classe é o CLIENTE do padrão Builder: escolhe o ConcreteBuilder, entrega-o ao Director e obtém o produto.
-const { copiaDoCatalogo } = require('../analytics/analyticsCatalog');
-const { AnalyticsDirector } = require('../analytics/analyticsDirector');
-const { InvenRAAnalyticsBuilder } = require('../analytics/invenraAnalyticsBuilder');
-const { HtmlReportBuilder } = require('../analytics/htmlReportBuilder');
-const { assinar } = require('../util');
+const { copiaDoCatalogo } = require('./analyticsCatalog');
+const { AnalyticsDirector } = require('./analyticsDirector');
+const { InvenRAAnalyticsBuilder } = require('./invenraAnalyticsBuilder');
+const { HtmlReportBuilder } = require('./htmlReportBuilder');
 
 class ValidationAnalyticsEngine {
-  constructor({ repository, evaluator, director = new AnalyticsDirector(), segredoRelatorio }) {
+  constructor({ repository, evaluator, director = new AnalyticsDirector() }) {
     this._repo = repository;
     this._evaluator = evaluator;
     this._director = director;
-    this._segredo = segredoRelatorio;
   }
 
   // GET analytics_list_url
@@ -46,7 +44,7 @@ class ValidationAnalyticsEngine {
   }
 
   _urlRelatorio(baseUrl, activityID, stdID) {
-    const q = new URLSearchParams({ activityID, stdID, sig: assinar(this._segredo, activityID, stdID) });
+    const q = new URLSearchParams({ activityID, stdID });
     return `${baseUrl}/triurghosp/relatorio?${q}`;
   }
 }

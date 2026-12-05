@@ -1,12 +1,12 @@
 'use strict';
 // Camada HTTP (Web services RESTful) dos cinco pedidos da Inven!RA com URL fixos, mais o ficheiro de registo.
-const { assinaturaValida, escapeHtml } = require('../util');
+const { escapeHtml } = require('./util');
 
 const PREFIXO = '/triurghosp';
 const MAX_BODY = 64 * 1024;
 const NOMES_ID_INSTANCIA = ['activityID', 'activityId', 'activity_id', 'instanceID', 'instanceId', 'id'];
 
-function createApp({ configurationManager, executionManager, analyticsEngine, segredoRelatorio, publicUrl }) {
+function createApp({ configurationManager, executionManager, analyticsEngine, publicUrl }) {
   const CORS = {
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
@@ -120,12 +120,11 @@ function createApp({ configurationManager, executionManager, analyticsEngine, se
       return json(res, 200, analyticsEngine.getAnalytics(activityID, base));
     }
 
-    // URL dos analytics qualitativos "relatorio" (assinado: só circula via analytics_url)
+    // URL dos analytics qualitativos "relatorio"
     if (caminho === `${PREFIXO}/relatorio` && metodo === 'GET') {
       const activityID = url.searchParams.get('activityID');
       const stdID = url.searchParams.get('stdID');
       if (!idValido(activityID) || !idValido(stdID)) return json(res, 400, { error: 'Parâmetros activityID e stdID obrigatórios.' });
-      if (!assinaturaValida(segredoRelatorio, activityID, stdID, url.searchParams.get('sig'))) return json(res, 403, { error: 'Ligação do relatório inválida.' });
       const pagina = analyticsEngine.getReportHtml(activityID, stdID);
       return pagina ? html(res, 200, pagina) : json(res, 404, { error: 'Aluno sem dados nesta atividade.' });
     }

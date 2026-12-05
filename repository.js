@@ -6,7 +6,7 @@
 //   p4 ValidationAnalyticsEngine -> Repository   FetchReferencePriorityMsg, FetchStudentAttemptsMsg, SaveAnalyticsMsg
 // Armazenamento em memória, com os dados de exemplo.
 
-const { CASOS, TENTATIVAS } = require('../data/sampleData');
+const { CASOS, TENTATIVAS } = require('./sampleData');
 
 const MAX_INSTANCIAS = 10000; // limite de memória num serviço público
 

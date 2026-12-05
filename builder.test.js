@@ -2,11 +2,11 @@
 // Testes do padrão Builder (Director + ConcreteBuilders).
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { AnalyticsDirector } = require('../src/analytics/analyticsDirector');
-const { InvenRAAnalyticsBuilder } = require('../src/analytics/invenraAnalyticsBuilder');
-const { HtmlReportBuilder } = require('../src/analytics/htmlReportBuilder');
-const { AnalyticsBuilder } = require('../src/analytics/analyticsBuilder');
-const { CATALOGO } = require('../src/analytics/analyticsCatalog');
+const { AnalyticsDirector } = require('./analyticsDirector');
+const { InvenRAAnalyticsBuilder } = require('./invenraAnalyticsBuilder');
+const { HtmlReportBuilder } = require('./htmlReportBuilder');
+const { AnalyticsBuilder } = require('./analyticsBuilder');
+const { CATALOGO } = require('./analyticsCatalog');
 
 const resultado = () => ({
   stdID: '77', totalCasos: 4, concluidos: 2, acertos: 1, subtriagens: 1, sobretriagens: 0, tempoMedio: 30.4,

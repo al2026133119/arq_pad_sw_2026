@@ -2,11 +2,11 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const http = require('node:http');
-const { criarAplicacao } = require('../src/server');
+const { criarAplicacao } = require('./server');
 
 let servidor, base;
 test.before(async () => {
-  servidor = http.createServer(criarAplicacao({ segredoRelatorio: 'segredo-de-teste' }));
+  servidor = http.createServer(criarAplicacao());
   await new Promise((r) => servidor.listen(0, '127.0.0.1', r));
   base = `http://127.0.0.1:${servidor.address().port}`;
 });
@@ -93,17 +93,17 @@ test('5b. analytics_url rejeita pedido sem activityID e JSON inválido', async (
   assert.equal(r.status, 400);
 });
 
-test('relatório: URL assinado funciona, sem assinatura é recusado, não expõe nada sem sig', async () => {
+test('relatório: abre para um aluno com dados, 400 sem stdID e 404 para aluno desconhecido', async () => {
   const [a1] = await (await post('/triurghosp/analytics', { activityID: 'X' })).json();
   const url = a1.qualAnalytics.find((x) => x.name === 'relatorio').value;
-  const caminho = new URL(url).pathname + new URL(url).search;
-  const ok = await get(caminho);
+  assert.ok(!url.includes('sig='), 'sem assinatura no URL');
+  const ok = await get(new URL(url).pathname + new URL(url).search);
   assert.equal(ok.status, 200);
   const pagina = await ok.text();
   assert.match(pagina, /Esperada/);
   assert.match(pagina, /subtriagem/);
-  assert.equal((await get('/triurghosp/relatorio?activityID=X&stdID=1001')).status, 403);
-  assert.equal((await get('/triurghosp/relatorio?activityID=X&stdID=1001&sig=falsa')).status, 403);
+  assert.equal((await get('/triurghosp/relatorio?activityID=X')).status, 400);
+  assert.equal((await get('/triurghosp/relatorio?activityID=X&stdID=9999')).status, 404);
 });
 
 test('Provide activity ainda não implementado (501) e rota desconhecida (404)', async () => {

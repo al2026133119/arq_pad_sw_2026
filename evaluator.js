@@ -1,7 +1,7 @@
 'use strict';
 // Subcomponente Evaluator do ValidationAnalyticsEngine. Porto fornecido: pEval (IEvaluation).
 // Porto requerido: rRepo (IRepository) -> ligado ao porto p4 do Repository.
-const { URGENCIA, ehCorValida, classificar } = require('../domain/manchester');
+const { URGENCIA, ehCorValida, classificar } = require('./manchester');
 
 class Evaluator {
   constructor(repository) { this._repo = repository; }

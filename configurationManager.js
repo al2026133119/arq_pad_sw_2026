@@ -3,7 +3,7 @@
 // Serve config_url (página de configuração) e json_params_url (campos dessa página).
 // Porto interno p1 -> Repository (ListCaseIdsMsg). A página NÃO guarda nada no AP: quem recolhe e guarda
 // os valores é a Inven!RA, que os devolve mais tarde no pedido "Provide activity" (json_params).
-const { escapeHtml: esc } = require('../util');
+const { escapeHtml: esc } = require('./util');
 
 // Campos da página de configuração que a Inven!RA pode recolher (formato de json_params_url).
 const PARAMETROS = Object.freeze([

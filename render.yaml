@@ -6,10 +6,8 @@ services:
     runtime: node
     plan: free
     buildCommand: echo "sem dependências para instalar"
-    startCommand: node src/server.js
+    startCommand: node server.js
     healthCheckPath: /health
     envVars:
       - key: PUBLIC_URL
         value: https://arq-pad-sw-2026.onrender.com
-      - key: REPORT_SECRET
-        generateValue: true   # segredo persistente que assina os URL de relatório
