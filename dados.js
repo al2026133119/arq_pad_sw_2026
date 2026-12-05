@@ -1,4 +1,12 @@
 'use strict';
+// Dados de exemplo, regras do domínio (Manchester) e catálogo de analytics.
+
+// ===== Utilitário =====
+function escapeHtml(valor) {
+  return String(valor).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+// ===== Dados de exemplo =====
 // Dados de exemplo desta fase (o AP responde com dados de exemplo aos pedidos da Inven!RA).
 
 // Casos clínicos (sintomas e sinais vitais) e respetiva prioridade de referência.
@@ -28,4 +36,48 @@ const TENTATIVAS = Object.freeze({
   '1003': [],
 });
 
-module.exports = { CASOS, TENTATIVAS };
+// ===== Domínio: Protocolo de Manchester =====
+// Domínio: níveis de prioridade do Protocolo de Manchester.
+// urgência: quanto maior o número, mais urgente.
+const URGENCIA = Object.freeze({ azul: 1, verde: 2, amarelo: 3, laranja: 4, vermelho: 5 });
+
+function ehCorValida(cor) {
+  return Object.prototype.hasOwnProperty.call(URGENCIA, cor);
+}
+
+// acerto | subtriagem (atribuída MENOS urgente do que a esperada) | sobretriagem (MAIS urgente)
+function classificar(corEscolhida, corReferencia) {
+  const a = URGENCIA[corEscolhida];
+  const b = URGENCIA[corReferencia];
+  if (a === b) return 'acerto';
+  return a < b ? 'subtriagem' : 'sobretriagem';
+}
+
+// ===== Catálogo de analytics (fonte única de list-analytics e do Builder) =====
+// Catálogo dos analytics recolhidos pelo AP: fonte única da verdade.
+//  - analytics_list_url devolve este catálogo;
+//  - os Builders usam-no para garantir que o analytics construído tem exatamente os campos registados.
+const CATALOGO = Object.freeze({
+  qualAnalytics: Object.freeze([
+    Object.freeze({ name: 'justificacoes', type: 'text/plain' }),
+    Object.freeze({ name: 'relatorio', type: 'URL' }),
+  ]),
+  quantAnalytics: Object.freeze([
+    Object.freeze({ name: 'iniciou', type: 'boolean' }),
+    Object.freeze({ name: 'concluiu', type: 'boolean' }),
+    Object.freeze({ name: 'percentagem_concluidos', type: 'integer' }),
+    Object.freeze({ name: 'percentagem_precisao', type: 'integer' }),
+    Object.freeze({ name: 'tempo_medio', type: 'integer' }),
+    Object.freeze({ name: 'numero_subtriagens', type: 'integer' }),
+    Object.freeze({ name: 'numero_sobretriagens', type: 'integer' }),
+  ]),
+});
+
+function copiaDoCatalogo() {
+  return {
+    qualAnalytics: CATALOGO.qualAnalytics.map((a) => ({ ...a })),
+    quantAnalytics: CATALOGO.quantAnalytics.map((a) => ({ ...a })),
+  };
+}
+
+module.exports = { escapeHtml, CASOS, TENTATIVAS, URGENCIA, ehCorValida, classificar, CATALOGO, copiaDoCatalogo };
