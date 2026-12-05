@@ -1,7 +1,7 @@
 {
   "name": "ap-triurghosp",
   "version": "1.0.0",
-  "description": "Activity Provider da Inven!RA: Triagem de Urgência Hospitalar (treino de decisão clínica, Protocolo de Manchester)",
+  "description": "Activity Provider Inven!RA: Triagem de Urgência Hospitalar (treino de decisão clínica com recurso ao protocolo de Manchester)",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
@@ -11,3 +11,4 @@
   "license": "UNLICENSED",
   "private": true
 }
+

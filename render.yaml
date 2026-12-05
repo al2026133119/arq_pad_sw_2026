@@ -1,13 +1,12 @@
-# Blueprint do Render (New > Blueprint). O nome do serviço determina o URL público:
-# https://arq-pad-sw-2026.onrender.com
 services:
   - type: web
     name: arq-pad-sw-2026
     runtime: node
     plan: free
-    buildCommand: echo "sem dependências para instalar"
+    buildCommand: npm install
     startCommand: node server.js
     healthCheckPath: /health
     envVars:
       - key: PUBLIC_URL
         value: https://arq-pad-sw-2026.onrender.com
+

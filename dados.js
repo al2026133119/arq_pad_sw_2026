@@ -1,16 +1,13 @@
 'use strict';
-// Dados de exemplo, regras do domínio (Manchester) e catálogo de analytics.
 
-// ===== Utilitário =====
 function escapeHtml(valor) {
   return String(valor).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
+
 // ===== Dados de exemplo =====
-// Dados de exemplo desta fase (o AP responde com dados de exemplo aos pedidos da Inven!RA).
 
 // Casos clínicos (sintomas e sinais vitais) e respetiva prioridade de referência.
-// A prioridade de referência nunca sai do AP: só o Repository a guarda e só o Evaluator a consulta.
 const CASOS = Object.freeze({
   Caso1: { sintomas: 'Dor torácica opressiva com irradiação para o braço esquerdo, sudorese', sinaisVitais: { fc: 112, tas: 92, spo2: 93, temp: 36.6 }, referencia: 'vermelho' },
   Caso2: { sintomas: 'Dificuldade respiratória moderada, tosse com expetoração', sinaisVitais: { fc: 104, tas: 128, spo2: 90, temp: 38.2 }, referencia: 'laranja' },
@@ -19,7 +16,7 @@ const CASOS = Object.freeze({
   Caso5: { sintomas: 'Pedido de renovação de receita, assintomático', sinaisVitais: { fc: 72, tas: 118, spo2: 99, temp: 36.4 }, referencia: 'azul' },
 });
 
-// Tentativas dos alunos (exemplo): stdID -> lista de { casoId, corEscolhida, segundos, justificacao }.
+// Tentativas dos alunos: stdID -> lista { casoId, corEscolhida, segundos, justificacao }.
 const TENTATIVAS = Object.freeze({
   '1001': [
     { casoId: 'Caso1', corEscolhida: 'vermelho', segundos: 42, justificacao: 'Suspeita de síndrome coronário agudo com hipotensão.' },
@@ -36,16 +33,16 @@ const TENTATIVAS = Object.freeze({
   '1003': [],
 });
 
-// ===== Domínio: Protocolo de Manchester =====
-// Domínio: níveis de prioridade do Protocolo de Manchester.
-// urgência: quanto maior o número, mais urgente.
+
+// Protocolo de Manchester.
 const URGENCIA = Object.freeze({ azul: 1, verde: 2, amarelo: 3, laranja: 4, vermelho: 5 });
+
 
 function ehCorValida(cor) {
   return Object.prototype.hasOwnProperty.call(URGENCIA, cor);
 }
 
-// acerto | subtriagem (atribuída MENOS urgente do que a esperada) | sobretriagem (MAIS urgente)
+// acerto | subtriagem (atribuída MENOS urgente do que o esperado) | sobretriagem (MAIS urgente do que o esperado)
 function classificar(corEscolhida, corReferencia) {
   const a = URGENCIA[corEscolhida];
   const b = URGENCIA[corReferencia];
@@ -53,10 +50,7 @@ function classificar(corEscolhida, corReferencia) {
   return a < b ? 'subtriagem' : 'sobretriagem';
 }
 
-// ===== Catálogo de analytics (fonte única de list-analytics e do Builder) =====
-// Catálogo dos analytics recolhidos pelo AP: fonte única da verdade.
-//  - analytics_list_url devolve este catálogo;
-//  - os Builders usam-no para garantir que o analytics construído tem exatamente os campos registados.
+// Analytics.
 const CATALOGO = Object.freeze({
   qualAnalytics: Object.freeze([
     Object.freeze({ name: 'justificacoes', type: 'text/plain' }),
@@ -81,3 +75,4 @@ function copiaDoCatalogo() {
 }
 
 module.exports = { escapeHtml, CASOS, TENTATIVAS, URGENCIA, ehCorValida, classificar, CATALOGO, copiaDoCatalogo };
+
