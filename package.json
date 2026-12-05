@@ -1,16 +1,13 @@
 {
-  "name": "triurghosp-activity-provider",
+  "name": "ap-triurghosp",
   "version": "1.0.0",
-  "description": "RESTful Activity Provider para Triagem de Urgência Hospitalar (TriUrgHosp) integrado com Inven!RA",
-  "main": "server.js",
+  "description": "Activity Provider da Inven!RA: Triagem de Urgência Hospitalar (treino de decisão clínica, Protocolo de Manchester)",
+  "main": "src/server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node src/server.js",
+    "test": "node --test test/*.test.js"
   },
-  "dependencies": {
-    "express": "^4.21.1"
-  },
-  "engines": {
-    "node": ">=18.0.0"
-  }
+  "engines": { "node": ">=18" },
+  "license": "UNLICENSED",
+  "private": true
 }
-
