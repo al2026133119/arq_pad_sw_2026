@@ -1,0 +1,33 @@
+﻿Script:   C:\Users\Rui\Downloads\checkup.ps1
+Comando:  checkup.ps1 
+Testes do Activity Provider - 2026-12-05 18:09:02
+Servidor: https://arq-pad-sw-2026.onrender.com
+
+[OK]     health responde ok
+[OK]     registo.json tem os 5 URL fixos (absolutos)
+[OK]     config_url: 200 e HTML
+[OK]     config_url: campos nomeados (casos_clinicos, tempo_limite, criterio_validacao)
+[OK]     config_url: sem botao OK/Guardar
+[OK]     json_params_url: 3 campos com name e type
+[OK]     deploy: devolve o URL da atividade
+[OK]     deploy sem identificador -> 400
+[OK]     list-analytics: 7 quantitativos e 2 qualitativos
+[OK]     list-analytics: nomes sem espacos e com tipo
+[OK]     analytics: 3 alunos (1001, 1002, 1003)
+[OK]     analytics: nomes e tipos iguais aos da lista de analytics
+[OK]     aluno 1001: concluiu, 100%, precisao 60, tempo 43, 1 sub, 1 sobre
+[OK]     aluno 1002: nao concluiu, 60%, precisao 33, 2 sub
+[OK]     aluno 1003: nao iniciou, tudo a zero
+[OK]     analytics sem activityID -> 400
+[OK]     analytics com JSON invalido -> 400
+[OK]     Relatorio: URL absoluto com activityID e stdID
+[OK]     Relatorio 1001: abre (200, HTML)
+[OK]     Relatorio 1001: mostra o aluno e os 5 casos
+[OK]     Relatorio 1001: compara escolhida com esperada (acerto/subtriagem/sobretriagem)
+[OK]     Relatorio 1002: so 3 casos feitos (sem Caso4 e Caso5)
+[OK]     Relatorio 1003: abre e indica sem tentativas
+[OK]     Relatorio sem stdID -> 400
+[OK]     Relatorio de aluno desconhecido -> 404
+[OK]     Provide activity nao implementado (404)
+
+Resultado: 26 OK, 0 FALHA(S)
