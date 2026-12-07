@@ -1,4 +1,4 @@
-﻿Script:   C:\Users\Rui\Downloads\tmp\out\final\APS_Cod-Diag_RuiAzevedo\arq_pad_sw_2026\checkup\checkup.ps1
+﻿Script:   APS_Cod-Diag_RuiAzevedo\arq_pad_sw_2026\checkup\checkup.ps1
 Comando:  checkup.ps1 
 Testes do Activity Provider - 2026-12-06 20:07:41
 Servidor: https://arq-pad-sw-2026.onrender.com
