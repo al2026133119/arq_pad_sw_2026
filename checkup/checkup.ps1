@@ -3,6 +3,7 @@
  Uso (PowerShell):
    .\checkup.ps1
    .\checkup.ps1 -BaseUrl http://localhost:3000 -Ficheiro resultados_local.txt
+   .\checkup.ps1 -TestesUnitarios      (corre tambem "node --test testes.js" na pasta do script)
  Se a execucao de scripts estiver bloqueada:
    powershell -ExecutionPolicy Bypass -File .\checkup.ps1
  Saida: Mostra no ecrã e grava num ficheiro de texto.
@@ -10,7 +11,8 @@
 
 param(
   [string]$BaseUrl = "https://arq-pad-sw-2026.onrender.com",
-  [string]$Ficheiro = "checkup.txt"
+  [string]$Ficheiro = "checkup.txt",
+  [switch]$TestesUnitarios
 )
 
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
@@ -138,6 +140,44 @@ Teste "Relatorio sem stdID -> 400" { (Estado GET "$P/relatorio?activityID=teste-
 Teste "Relatorio de aluno desconhecido -> 404" { (Estado GET "$P/relatorio?activityID=teste-1&stdID=9999") -eq 404 }
 
 Teste "Provide activity nao implementado (404)" { (Estado POST "$P/atividade?id=teste-1" '{}') -eq 404 }
+
+# Facade:
+Teste "Facade/getConfigurationParameters: json-params responde 200 em application/json" {
+  $r = Invoke-WebRequest "$P/json-params" -UseBasicParsing
+  $r.StatusCode -eq 200 -and $r.Headers['Content-Type'] -like "application/json*" }
+Teste "Facade/getAvailableAnalytics: list-analytics responde 200 em application/json" {
+  $r = Invoke-WebRequest "$P/list-analytics" -UseBasicParsing
+  $r.StatusCode -eq 200 -and $r.Headers['Content-Type'] -like "application/json*" }
+Teste "Facade/getActivityAnalytics: analytics responde 200 em application/json" {
+  $r = Invoke-WebRequest "$P/analytics" -Method Post -ContentType "application/json" -Body '{"activityID":"teste-1"}' -UseBasicParsing
+  $r.StatusCode -eq 200 -and $r.Headers['Content-Type'] -like "application/json*" }
+Teste "Facade/deployActivity: aceita outro nome de parametro com um unico valor" {
+  (Invoke-RestMethod "$P/deploy?id=teste-2") -like "http*/triurghosp/atividade?id=teste-2" }
+Teste "Facade/deployActivity: repetir o mesmo activityID devolve o mesmo URL" {
+  (Invoke-RestMethod "$P/deploy?activityID=teste-3") -eq (Invoke-RestMethod "$P/deploy?activityID=teste-3") }
+Teste "Facade/getActivityAnalytics: dois pedidos iguais devolvem o mesmo resultado (sem estado)" {
+  $c = '{"activityID":"teste-1"}'
+  $x = Invoke-RestMethod "$P/analytics" -Method Post -ContentType "application/json" -Body $c
+  $y = Invoke-RestMethod "$P/analytics" -Method Post -ContentType "application/json" -Body $c
+  (ConvertTo-Json $x -Depth 8 -Compress) -eq (ConvertTo-Json $y -Depth 8 -Compress) }
+Teste "Facade/getAvailableAnalytics: dois pedidos iguais devolvem o mesmo catalogo" {
+  (ConvertTo-Json (Invoke-RestMethod "$P/list-analytics") -Depth 8 -Compress) -eq (ConvertTo-Json (Invoke-RestMethod "$P/list-analytics") -Depth 8 -Compress) }
+Teste "Facade/getStudentReport: o URL de relatorio dos analytics abre o relatorio do mesmo aluno" {
+  $r = Invoke-WebRequest (Valor $al[1] relatorio) -UseBasicParsing
+  $r.Content -match '<strong>1002</strong>' }
+Teste "Servidor: metodo errado nas rotas da Facade -> 404 (POST config.html, GET analytics)" {
+  (Estado POST "$P/config.html" '{}') -eq 404 -and (Estado GET "$P/analytics") -eq 404 }
+Teste "Servidor: rota desconhecida -> 404" { (Estado GET "$P/nao-existe") -eq 404 }
+
+if ($TestesUnitarios) {
+  Registar ""
+  Teste "testes.js (node --test): Facade, Builder e rotas (16 testes)" {
+    $node = Get-Command node -ErrorAction SilentlyContinue
+    if (-not $node -or -not (Test-Path (Join-Path $PSScriptRoot "testes.js"))) { throw "node ou testes.js nao encontrado em $PSScriptRoot" }
+    Push-Location $PSScriptRoot
+    try { $saida = & node --test testes.js 2>&1; $LASTEXITCODE -eq 0 } finally { Pop-Location }
+  }
+}
 
 Registar ""
 Registar "Resultado: $ok OK, $ko FALHA(S)"
