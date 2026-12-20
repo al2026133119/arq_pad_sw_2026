@@ -2,12 +2,11 @@
 
 
 const http = require('node:http');
-const { Repository, ConfigurationManager, ExecutionManager, Evaluator } = require('./componentes');
-const { ValidationAnalyticsEngine } = require('./analytics');
+const { criarFacade } = require('./facade');
 const PREFIXO = '/triurghosp';
 
 
-function createApp({ configurationManager, executionManager, analyticsEngine, publicUrl }) {
+function createApp({ facade, publicUrl }) {
 
   function enviar(res, status, tipo, corpo) {
     res.writeHead(status, { 'Content-Type': `${tipo}; charset=utf-8`, 'Cache-Control': 'no-store' });
@@ -62,29 +61,29 @@ function createApp({ configurationManager, executionManager, analyticsEngine, pu
     if (caminho === '/health' && metodo === 'GET') return texto(res, 200, 'ok');
     if (caminho === `${PREFIXO}/registo.json` && metodo === 'GET') return json(res, 200, ficheiroRegisto(base));
 
-    if (caminho === `${PREFIXO}/config.html` && metodo === 'GET') return html(res, 200, configurationManager.getConfigPage());
+    if (caminho === `${PREFIXO}/config.html` && metodo === 'GET') return html(res, 200, facade.getConfigurationPage());
 
-    if (caminho === `${PREFIXO}/json-params` && metodo === 'GET') return json(res, 200, configurationManager.getJsonParams());
+    if (caminho === `${PREFIXO}/json-params` && metodo === 'GET') return json(res, 200, facade.getConfigurationParameters());
 
     if (caminho === `${PREFIXO}/deploy` && metodo === 'GET') {
       const activityID = idDoDeploy(url);
       if (!activityID) return json(res, 400, { error: 'Identificador da instância da atividade em falta.' });
-      return texto(res, 200, executionManager.deploy(activityID, base));
+      return texto(res, 200, facade.deployActivity(activityID, base));
     }
 
     if (caminho === `${PREFIXO}/analytics` && metodo === 'POST') {
       const activityID = lerActivityID(await lerCorpo(req));
       if (!activityID) return json(res, 400, { error: 'Inválido; esperado {"activityID": "..."}.' });
-      return json(res, 200, analyticsEngine.getAnalytics(activityID, base));
+      return json(res, 200, facade.getActivityAnalytics(activityID, base));
     }
 
-    if (caminho === `${PREFIXO}/list-analytics` && metodo === 'GET') return json(res, 200, analyticsEngine.listAnalytics());
+    if (caminho === `${PREFIXO}/list-analytics` && metodo === 'GET') return json(res, 200, facade.getAvailableAnalytics());
 
     if (caminho === `${PREFIXO}/relatorio` && metodo === 'GET') {
       const activityID = url.searchParams.get('activityID');
       const stdID = url.searchParams.get('stdID');
       if (!activityID || !stdID) return json(res, 400, { error: 'Parâmetros activityID e stdID obrigatórios.' });
-      const pagina = analyticsEngine.getReportHtml(activityID, stdID);
+      const pagina = facade.getStudentReport(activityID, stdID);
       return pagina ? html(res, 200, pagina) : json(res, 404, { error: 'Aluno sem dados nesta atividade.' });
     }
 
@@ -103,15 +102,8 @@ function createApp({ configurationManager, executionManager, analyticsEngine, pu
 
 
 // ===== Composição da aplicação (para arranque) =====
-function CriarAplicacao({ publicUrl } = {}) {
-  const repository = new Repository();
-  const evaluator = new Evaluator(repository);
-  return createApp({
-    configurationManager: new ConfigurationManager(repository),
-    executionManager: new ExecutionManager(repository),
-    analyticsEngine: new ValidationAnalyticsEngine({ repository, evaluator }),
-    publicUrl,
-  });
+function CriarAplicacao({ publicUrl, facade = criarFacade() } = {}) {
+  return createApp({ facade, publicUrl });
 }
 
 

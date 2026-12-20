@@ -172,3 +172,88 @@ const { CATALOGO } = require('./dados');
   });
 }
 
+
+// ===== Padrão Facade =====
+{
+  const { ActivityProviderFacade } = require('./facade');
+
+  test('Facade: delega as seis operações aos subsistemas sem alterar os resultados', () => {
+    const chamadas = [];
+    const retorno = {
+      pagina: '<html>config</html>',
+      parametros: [{ name: 'teste', type: 'text/plain' }],
+      deploy: 'https://exemplo.pt/atividade?id=A1',
+      catalogo: { quantAnalytics: [], qualAnalytics: [] },
+      analytics: [{ inveniraStdID: '42' }],
+      relatorio: '<html>relatorio</html>',
+    };
+    const chamar = (nome, valor) => (...args) => { chamadas.push([nome, ...args]); return valor; };
+    const facade = new ActivityProviderFacade({
+      configurationManager: {
+        getConfigPage: chamar('getConfigPage', retorno.pagina),
+        getJsonParams: chamar('getJsonParams', retorno.parametros),
+      },
+      executionManager: { deploy: chamar('deploy', retorno.deploy) },
+      analyticsEngine: {
+        listAnalytics: chamar('listAnalytics', retorno.catalogo),
+        getAnalytics: chamar('getAnalytics', retorno.analytics),
+        getReportHtml: chamar('getReportHtml', retorno.relatorio),
+      },
+    });
+
+    assert.equal(facade.getConfigurationPage(), retorno.pagina);
+    assert.strictEqual(facade.getConfigurationParameters(), retorno.parametros);
+    assert.equal(facade.deployActivity('A1', 'https://exemplo.pt'), retorno.deploy);
+    assert.strictEqual(facade.getAvailableAnalytics(), retorno.catalogo);
+    assert.strictEqual(facade.getActivityAnalytics('A1', 'https://exemplo.pt'), retorno.analytics);
+    assert.equal(facade.getStudentReport('A1', '42'), retorno.relatorio);
+    assert.deepEqual(chamadas, [
+      ['getConfigPage'], ['getJsonParams'], ['deploy', 'A1', 'https://exemplo.pt'],
+      ['listAnalytics'], ['getAnalytics', 'A1', 'https://exemplo.pt'], ['getReportHtml', 'A1', '42'],
+    ]);
+  });
+
+  test('Facade: preserva ausência de relatório e erros do subsistema', () => {
+    const erro = new Error('Falha de analytics');
+    const facade = new ActivityProviderFacade({
+      configurationManager: {}, executionManager: {},
+      analyticsEngine: { getReportHtml: () => null, getAnalytics: () => { throw erro; } },
+    });
+    assert.equal(facade.getStudentReport('A1', '42'), null);
+    assert.throws(() => facade.getActivityAnalytics('A1', 'https://exemplo.pt'), (e) => e === erro);
+  });
+
+  test('HTTP: as seis rotas utilizam exclusivamente a Facade injetada', async () => {
+    const chamadas = [];
+    const chamar = (nome, retorno) => (...args) => { chamadas.push([nome, ...args]); return retorno; };
+    const facade = {
+      getConfigurationPage: chamar('config', '<html>config</html>'),
+      getConfigurationParameters: chamar('params', []),
+      deployActivity: chamar('deploy', 'https://exemplo.pt/atividade'),
+      getAvailableAnalytics: chamar('list', { qualAnalytics: [], quantAnalytics: [] }),
+      getActivityAnalytics: chamar('analytics', [{ inveniraStdID: '42' }]),
+      getStudentReport: chamar('report', '<html>relatorio</html>'),
+    };
+    const servidor = http.createServer(CriarAplicacao({ publicUrl: 'https://exemplo.pt', facade }));
+    await new Promise((resolve) => servidor.listen(0, '127.0.0.1', resolve));
+    const base = `http://127.0.0.1:${servidor.address().port}/triurghosp`;
+    try {
+      assert.equal(await (await fetch(base + '/config.html')).text(), '<html>config</html>');
+      assert.deepEqual(await (await fetch(base + '/json-params')).json(), []);
+      assert.equal(await (await fetch(base + '/deploy?activityID=A1')).text(), 'https://exemplo.pt/atividade');
+      assert.deepEqual(await (await fetch(base + '/list-analytics')).json(), { qualAnalytics: [], quantAnalytics: [] });
+      const resp = await fetch(base + '/analytics', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ activityID: 'A1' }) });
+      assert.deepEqual(await resp.json(), [{ inveniraStdID: '42' }]);
+      assert.equal(await (await fetch(base + '/relatorio?activityID=A1&stdID=42')).text(), '<html>relatorio</html>');
+      assert.deepEqual(chamadas, [
+        ['config'], ['params'], ['deploy', 'A1', 'https://exemplo.pt'],
+        ['list'], ['analytics', 'A1', 'https://exemplo.pt'], ['report', 'A1', '42'],
+      ]);
+      const invalido = await fetch(base + '/deploy');
+      assert.equal(invalido.status, 400);
+      assert.equal(chamadas.length, 6);
+    } finally {
+      await new Promise((resolve) => servidor.close(resolve));
+    }
+  });
+}
