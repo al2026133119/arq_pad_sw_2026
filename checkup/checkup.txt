@@ -1,4 +1,4 @@
-﻿Script:   C:\Users\Rui\Documents\GitHub\arq_pad_sw_2026\checkup\checkup.ps1
+﻿Script:   \arq_pad_sw_2026\checkup\checkup.ps1
 Comando:  checkup.ps1 
 Testes do Activity Provider - 2026-12-20 21:51:54
 Servidor: https://arq-pad-sw-2026.onrender.com
